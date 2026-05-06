@@ -122,7 +122,7 @@ export function Flashcard({ verb, onNext, onPrev, onKnow, onDontKnow, isLearned,
       <AnimatePresence mode="wait">
         <motion.div
           key={verb.id}
-          className="w-full h-[26rem] sm:h-[28rem] relative transform-style-3d cursor-pointer"
+          className="w-full h-[28rem] sm:h-[30rem] relative transform-style-3d cursor-pointer"
           onClick={() => setIsFlipped(!isFlipped)}
           initial={{ opacity: 0, scale: 0.9, x: 20, rotateZ: -3 }}
           animate={{ opacity: 1, scale: 1, x: 0, rotateZ: 0, rotateY: isFlipped ? 180 : 0 }}
@@ -134,8 +134,8 @@ export function Flashcard({ verb, onNext, onPrev, onKnow, onDontKnow, isLearned,
           }}
         >
         {/* Front of card */}
-        <div className="absolute w-full h-full glassmorphism rounded-2xl p-6 flex flex-col items-center justify-center backface-hidden">
-          <div className="absolute top-4 right-4 flex items-center gap-2">
+        <div className="absolute w-full h-full glassmorphism rounded-2xl p-4 sm:p-6 flex flex-col items-center justify-center backface-hidden">
+          <div className="absolute top-4 right-4 flex flex-wrap justify-end gap-1.5 sm:gap-2 max-w-[70%]">
             <button 
               onClick={(e) => { e.stopPropagation(); onToggleFavorite(verb.id); }}
               className={`p-1 transition-colors ${isFavorite ? 'text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.6)]' : 'text-slate-500 hover:text-yellow-400'}`}
@@ -190,7 +190,7 @@ export function Flashcard({ verb, onNext, onPrev, onKnow, onDontKnow, isLearned,
         </div>
 
         {/* Back of card */}
-        <div className="absolute w-full h-full glassmorphism rounded-2xl p-6 flex flex-col items-center justify-between backface-hidden rotate-y-180 bg-slate-800/80 border-secondary-500/30">
+        <div className="absolute w-full h-full glassmorphism rounded-2xl p-4 sm:p-6 flex flex-col items-center justify-between backface-hidden rotate-y-180 bg-slate-800/80 border-secondary-500/30">
           <div className="flex flex-col items-center w-full">
             <h3 className="text-2xl font-bold text-secondary-400 mb-3">{verb.translation}</h3>
             
