@@ -108,29 +108,29 @@ export function LearnedTab({ allVerbs, learnedVerbIds, learnedCounts }: LearnedT
       className="w-full max-w-4xl mx-auto space-y-6"
     >
       {/* Metrics Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glassmorphism rounded-xl p-5 flex flex-col justify-center items-center text-center">
-          <CheckSquare className="text-primary-400 mb-2" size={24} />
-          <div className="text-3xl font-bold text-white">{metrics.total}</div>
-          <div className="text-sm text-slate-400">Verbos Aprendidos</div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="glassmorphism rounded-xl p-3 sm:p-5 flex flex-col justify-center items-center text-center">
+          <CheckSquare className="text-primary-400 mb-1 sm:mb-2 w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="text-lg sm:text-3xl font-bold text-white">{metrics.total}</div>
+          <div className="text-[10px] sm:text-sm text-slate-400 leading-tight">Verbos Aprendidos</div>
         </div>
         
-        <div className="glassmorphism rounded-xl p-5 flex flex-col justify-center items-center text-center">
-          <FilterIcon className="text-secondary-400 mb-2" size={24} />
-          <div className="text-3xl font-bold text-white">
+        <div className="glassmorphism rounded-xl p-3 sm:p-5 flex flex-col justify-center items-center text-center">
+          <FilterIcon className="text-secondary-400 mb-1 sm:mb-2 w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="text-lg sm:text-3xl font-bold text-white">
             {metrics.topLevel !== 'N/A' ? metrics.topLevel : '-'}
           </div>
-          <div className="text-sm text-slate-400">
+          <div className="text-[10px] sm:text-sm text-slate-400 leading-tight">
             {metrics.maxLevelCount > 0 ? `${metrics.maxLevelCount} verbos` : 'Nível dominante'}
           </div>
         </div>
 
-        <div className="glassmorphism rounded-xl p-5 flex flex-col justify-center items-center text-center">
-          <Trophy className="text-yellow-400 mb-2" size={24} />
-          <div className="text-2xl font-bold text-white truncate w-full px-2" title={metrics.mostReviewedVerb}>
+        <div className="glassmorphism rounded-xl p-3 sm:p-5 flex flex-col justify-center items-center text-center">
+          <Trophy className="text-yellow-400 mb-1 sm:mb-2 w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="text-sm sm:text-2xl font-bold text-white truncate w-full px-1 sm:px-2" title={metrics.mostReviewedVerb}>
             {metrics.mostReviewedVerb !== 'N/A' ? metrics.mostReviewedVerb : '-'}
           </div>
-          <div className="text-sm text-slate-400">
+          <div className="text-[10px] sm:text-sm text-slate-400 leading-tight">
             {metrics.maxCount > 0 ? `${metrics.maxCount}x revisões` : 'Mais revisado'}
           </div>
         </div>
@@ -146,25 +146,25 @@ export function LearnedTab({ allVerbs, learnedVerbIds, learnedCounts }: LearnedT
               placeholder="Buscar verbo ou tradução..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full bg-slate-900/50 border border-white/10 focus:border-primary-500 rounded-lg pl-10 pr-4 py-2.5 text-white placeholder-slate-500 outline-none transition-colors"
+              className="w-full bg-slate-900/50 border border-white/10 focus:border-primary-500 rounded-lg pl-10 pr-4 py-2.5 text-base text-white placeholder-slate-500 outline-none transition-colors"
             />
           </div>
-          <div className="flex bg-slate-900/50 border border-white/10 rounded-lg p-1">
+          <div className="flex flex-wrap gap-1.5 bg-slate-900/50 border border-white/10 rounded-lg p-1">
             <button 
               onClick={() => setSortOption('count')}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${sortOption === 'count' ? 'bg-primary-600 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex-1 sm:flex-none touch-manipulation ${sortOption === 'count' ? 'bg-primary-600 text-white' : 'text-slate-400 hover:text-white'}`}
             >
               Mais revisados
             </button>
             <button 
               onClick={() => setSortOption('recent')}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${sortOption === 'recent' ? 'bg-primary-600 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex-1 sm:flex-none touch-manipulation ${sortOption === 'recent' ? 'bg-primary-600 text-white' : 'text-slate-400 hover:text-white'}`}
             >
               Recentes
             </button>
             <button 
               onClick={() => setSortOption('az')}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${sortOption === 'az' ? 'bg-primary-600 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex-1 sm:flex-none touch-manipulation ${sortOption === 'az' ? 'bg-primary-600 text-white' : 'text-slate-400 hover:text-white'}`}
             >
               A-Z
             </button>
@@ -196,7 +196,7 @@ export function LearnedTab({ allVerbs, learnedVerbIds, learnedCounts }: LearnedT
 
       {/* List */}
       {filteredAndSorted.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <AnimatePresence>
             {filteredAndSorted.map(verb => {
               const data = learnedCounts[verb.id];

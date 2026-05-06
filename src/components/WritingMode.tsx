@@ -190,7 +190,7 @@ export function WritingMode({ verb, onCorrect, onIncorrect }: WritingModeProps) 
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isAnswering && feedback !== 'almost'}
                 placeholder="Tradução..."
-                className={`w-full bg-slate-900/50 border ${inputBorderColor} rounded-xl px-4 py-3 text-white placeholder-slate-500 outline-none transition-colors`}
+                className={`w-full bg-slate-900/50 border ${inputBorderColor} rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 outline-none transition-colors`}
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck="false"
@@ -198,7 +198,7 @@ export function WritingMode({ verb, onCorrect, onIncorrect }: WritingModeProps) 
               <button
                 type="submit"
                 disabled={isAnswering && feedback !== 'almost'}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-primary-400 transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-3 sm:p-2 text-slate-400 hover:text-primary-400 transition-colors touch-manipulation"
               >
                 <Send size={18} />
               </button>
@@ -248,7 +248,7 @@ export function WritingMode({ verb, onCorrect, onIncorrect }: WritingModeProps) 
                       bonusFeedback === 'correct' ? 'border-green-500 bg-green-500/10 text-green-300' :
                       bonusFeedback === 'incorrect' ? 'border-red-500 bg-red-500/10 text-red-300' :
                       'border-amber-500/30 focus:border-amber-500 text-white'
-                    } rounded-xl px-4 py-3 placeholder-slate-500 outline-none transition-colors text-center`}
+                    } rounded-xl px-4 py-3 text-base placeholder-slate-500 outline-none transition-colors text-center`}
                     autoComplete="off"
                     autoCorrect="off"
                     spellCheck="false"
@@ -256,7 +256,7 @@ export function WritingMode({ verb, onCorrect, onIncorrect }: WritingModeProps) 
                   <button
                     type="submit"
                     disabled={isAnswering}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-amber-400 transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-3 sm:p-2 text-slate-400 hover:text-amber-400 transition-colors touch-manipulation"
                   >
                     <Send size={18} />
                   </button>
@@ -267,14 +267,14 @@ export function WritingMode({ verb, onCorrect, onIncorrect }: WritingModeProps) 
             </motion.div>
           )}
 
-          <div className="flex gap-2 justify-center w-full">
+          <div className="flex flex-wrap gap-2 justify-center w-full">
             {['ä', 'ö', 'ü', 'ß'].map((char) => (
               <button
                 key={char}
                 type="button"
                 onClick={() => handleSpecialChar(char)}
                 disabled={isAnswering && feedback !== 'almost'}
-                className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 hover:text-white transition-colors font-medium flex items-center justify-center"
+                className="w-11 h-11 sm:w-10 sm:h-10 min-w-[44px] min-h-[44px] rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 hover:text-white transition-colors font-medium flex items-center justify-center touch-manipulation"
               >
                 {char}
               </button>

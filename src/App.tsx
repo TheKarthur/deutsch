@@ -127,12 +127,12 @@ function App() {
   const learnedSeparablesCount = verbs.filter(v => v.isSeparable && isLearned(v.id)).length;
 
   return (
-    <div className="relative min-h-screen py-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <div className="relative min-h-screen py-6 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
       {/* Decorative background elements */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary-600/20 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-secondary-600/20 blur-[120px] pointer-events-none" />
 
-      <div className="max-w-3xl mx-auto relative z-10">
+      <div className="w-full max-w-3xl mx-auto relative z-10">
         <header className="mb-8">
           {/* Linha 1: Brand + Ações */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -141,10 +141,10 @@ function App() {
                 <BookOpen size={28} />
               </div>
               <div className="flex flex-col text-left">
-                <h1 className="text-2xl font-extrabold text-white tracking-tight leading-tight">
+                <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
                   Deutsch Verben
                 </h1>
-                <p className="text-slate-500 text-sm">
+                <p className="text-slate-500 text-sm hidden sm:block">
                   Domine os verbos em alemão. Escolha seu nível e pratique.
                 </p>
               </div>
@@ -153,14 +153,14 @@ function App() {
             <div className="flex gap-2 self-end sm:self-auto">
               <button 
                 onClick={() => setIsStatsOpen(true)}
-                className="p-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="p-2.5 sm:p-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-white transition-colors touch-manipulation"
                 title="Estatísticas da Sessão"
               >
                 <Target size={20} />
               </button>
               <button 
                 onClick={handleExportAnki}
-                className="p-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="p-2.5 sm:p-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-white transition-colors touch-manipulation"
                 title={`Exportar ${selectedLevel} para Anki`}
               >
                 <Download size={20} />
@@ -169,55 +169,55 @@ function App() {
           </div>
 
           {/* Linha 2: Tabs de modo */}
-          <div className="flex gap-2 mt-6 flex-wrap items-center">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mt-6 items-center">
             <button
               onClick={() => { setAppView('study'); setStudyMode('flashcard'); }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all border ${
+              className={`flex justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border min-w-0 touch-manipulation ${
                 appView === 'study' && studyMode === 'flashcard' 
                   ? 'bg-primary-600 text-white shadow-sm shadow-primary-500/30 border-primary-500' 
                   : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <div className={`w-2 h-2 rounded-full ${appView === 'study' && studyMode === 'flashcard' ? 'bg-white' : 'bg-primary-500'}`}></div>
-              <LayoutTemplate size={18} /> Flashcards
+              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${appView === 'study' && studyMode === 'flashcard' ? 'bg-white' : 'bg-primary-500'}`}></div>
+              <span className="truncate">Flashcards</span>
             </button>
             
             <button
               onClick={() => { setAppView('study'); setStudyMode('quiz'); }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all border ${
+              className={`flex justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border min-w-0 touch-manipulation ${
                 appView === 'study' && studyMode === 'quiz' 
                   ? 'bg-cyan-600 text-white shadow-sm shadow-cyan-500/30 border-cyan-500' 
                   : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <div className={`w-2 h-2 rounded-full ${appView === 'study' && studyMode === 'quiz' ? 'bg-white' : 'bg-cyan-500'}`}></div>
-              <HelpCircle size={18} /> Quiz
+              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${appView === 'study' && studyMode === 'quiz' ? 'bg-white' : 'bg-cyan-500'}`}></div>
+              <span className="truncate">Quiz</span>
             </button>
 
             <button
               onClick={() => { setAppView('study'); setStudyMode('writing'); }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all border ${
+              className={`flex justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border min-w-0 touch-manipulation ${
                 appView === 'study' && studyMode === 'writing' 
                   ? 'bg-pink-600 text-white shadow-sm shadow-pink-500/30 border-pink-500' 
                   : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <div className={`w-2 h-2 rounded-full ${appView === 'study' && studyMode === 'writing' ? 'bg-white' : 'bg-pink-500'}`}></div>
-              <PenTool size={18} /> Escrita
+              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${appView === 'study' && studyMode === 'writing' ? 'bg-white' : 'bg-pink-500'}`}></div>
+              <span className="truncate">Escrita</span>
             </button>
 
             <div className="w-px h-8 bg-white/10 mx-1 self-center hidden sm:block"></div>
             
             <button
               onClick={() => setAppView('learned')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all border ${
+              className={`flex justify-center items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border min-w-0 touch-manipulation ${
                 appView === 'learned' 
                   ? 'bg-green-600 text-white shadow-sm shadow-green-500/30 border-green-500' 
                   : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <div className={`w-2 h-2 rounded-full ${appView === 'learned' ? 'bg-white' : 'bg-green-500'}`}></div>
-              <CheckSquare size={18} /> Aprendidos
+              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${appView === 'learned' ? 'bg-white' : 'bg-green-500'}`}></div>
+              <span className="truncate">Aprendidos</span>
             </button>
           </div>
         </header>
@@ -230,8 +230,8 @@ function App() {
             onSelectLevel={handleLevelChange}
           />
 
-          <div className="flex flex-col sm:flex-row justify-between items-center w-full max-w-md mx-auto mb-6 gap-4">
-            <div className="text-sm text-slate-400">
+          <div className="flex flex-col sm:flex-row justify-between items-center w-full max-w-md mx-auto mb-6 gap-2 sm:gap-4">
+            <div className="text-xs sm:text-sm text-slate-400 text-center sm:text-left w-full sm:w-auto">
               Cartão{" "}
               <span className="font-bold text-white">
                 {safeCurrentIndex + 1}
@@ -239,18 +239,18 @@ function App() {
               de {filteredVerbs.length}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2 w-full sm:w-auto justify-center">
               <button
                 onClick={handleShuffle}
                 title="Embaralhar cartas"
-                className="flex items-center justify-center p-2 rounded-lg text-slate-400 bg-white/5 border border-white/10 hover:bg-white/10 hover:text-white transition-colors"
+                className="flex items-center justify-center p-2 rounded-lg text-slate-400 bg-white/5 border border-white/10 hover:bg-white/10 hover:text-white transition-colors flex-shrink-0 touch-manipulation"
               >
                 <Shuffle size={16} />
               </button>
 
               <button
                 onClick={() => setShowOnlyUnlearned(!showOnlyUnlearned)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex-shrink-0 touch-manipulation flex-1 sm:flex-initial ${
                   showOnlyUnlearned
                     ? "bg-secondary-500/20 text-secondary-300 border border-secondary-500/30"
                     : "bg-white/5 text-slate-400 border border-white/10 hover:bg-white/10 hover:text-white"
@@ -261,7 +261,7 @@ function App() {
                 ) : (
                   <FilterX size={16} />
                 )}
-                {showOnlyUnlearned ? "Mostrar todos" : "Ocultar aprendidos"}
+                <span className="truncate">{showOnlyUnlearned ? "Mostrar todos" : "Ocultar aprendidos"}</span>
               </button>
             </div>
           </div>

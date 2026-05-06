@@ -118,11 +118,11 @@ export function Flashcard({ verb, onNext, onPrev, onKnow, onDontKnow, isLearned,
   };
 
   return (
-    <div className="flex flex-col items-center w-full max-w-md mx-auto perspective-1000">
+    <div className="flex flex-col items-center w-full max-w-sm sm:max-w-md mx-auto perspective-1000">
       <AnimatePresence mode="wait">
         <motion.div
           key={verb.id}
-          className="w-full h-[28rem] relative transform-style-3d cursor-pointer"
+          className="w-full h-[26rem] sm:h-[28rem] relative transform-style-3d cursor-pointer"
           onClick={() => setIsFlipped(!isFlipped)}
           initial={{ opacity: 0, scale: 0.9, x: 20, rotateZ: -3 }}
           animate={{ opacity: 1, scale: 1, x: 0, rotateZ: 0, rotateY: isFlipped ? 180 : 0 }}
@@ -169,12 +169,12 @@ export function Flashcard({ verb, onNext, onPrev, onKnow, onDontKnow, isLearned,
           </div>
           <button 
             onClick={(e) => speak(verb.infinitive, e)}
-            className="absolute top-4 left-4 p-2 text-slate-400 hover:text-white transition-colors"
+            className="absolute top-4 left-4 p-3 sm:p-2 text-slate-400 hover:text-white transition-colors touch-manipulation"
           >
             <Volume2 size={20} />
           </button>
           
-          <h2 className="text-4xl font-bold text-white mb-2">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-2 text-center">
             {verb.isSeparable && verb.prefix ? (
               <>
                 <span className="text-amber-400">{verb.prefix}</span>
@@ -224,20 +224,20 @@ export function Flashcard({ verb, onNext, onPrev, onKnow, onDontKnow, isLearned,
             )}
           </div>
 
-          <div className="flex justify-between w-full gap-4 mt-auto">
+          <div className="flex flex-col sm:flex-row justify-between w-full gap-2 sm:gap-4 mt-auto">
             <button
               onClick={handleDontKnow}
-              className="flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-medium transition-all group"
+              className="flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-medium transition-all group touch-manipulation w-full sm:w-auto"
             >
               <div className="flex items-center gap-2"><XCircle size={18} /> Ainda não sei</div>
-              <span className="text-[10px] opacity-60 mt-1"><kbd className="px-1 bg-red-500/20 rounded">1</kbd></span>
+              <span className="text-[10px] opacity-60 mt-1 hidden sm:block"><kbd className="px-1 bg-red-500/20 rounded">1</kbd></span>
             </button>
             <button
               onClick={handleKnow}
-              className="flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-xl bg-green-500/10 hover:bg-green-500/20 border border-green-500/30 text-green-400 font-medium transition-all group"
+              className="flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-xl bg-green-500/10 hover:bg-green-500/20 border border-green-500/30 text-green-400 font-medium transition-all group touch-manipulation w-full sm:w-auto"
             >
               <div className="flex items-center gap-2"><CheckCircle size={18} /> Já sei</div>
-              <span className="text-[10px] opacity-60 mt-1"><kbd className="px-1 bg-green-500/20 rounded">2</kbd></span>
+              <span className="text-[10px] opacity-60 mt-1 hidden sm:block"><kbd className="px-1 bg-green-500/20 rounded">2</kbd></span>
             </button>
           </div>
         </div>

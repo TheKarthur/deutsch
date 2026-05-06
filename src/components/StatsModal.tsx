@@ -44,7 +44,7 @@ export function StatsModal({
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-lg glassmorphism rounded-2xl p-6 shadow-2xl overflow-hidden"
+          className="relative w-[calc(100%-2rem)] sm:w-full max-w-md glassmorphism rounded-2xl p-4 sm:p-6 shadow-2xl overflow-hidden"
         >
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-white flex items-center gap-2">
@@ -52,7 +52,7 @@ export function StatsModal({
             </h2>
             <button
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors"
+              className="p-3 sm:p-2 text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors touch-manipulation"
             >
               <X size={20} />
             </button>
@@ -88,7 +88,7 @@ export function StatsModal({
 
           <h3 className="text-lg font-medium text-slate-200 mb-4">Desempenho por Nível Hoje</h3>
           
-          <div className="space-y-3">
+          <div className="space-y-3 min-h-[120px]">
             {byLevel && Object.entries(byLevel).map(([level, stats]) => {
               const total = stats.correct + stats.incorrect;
               if (total === 0) return null;
@@ -96,7 +96,7 @@ export function StatsModal({
               const correctPct = Math.round((stats.correct / total) * 100);
               
               return (
-                <div key={level} className="flex items-center gap-3 text-sm">
+                <div key={level} className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
                   <div className="w-8 font-bold text-slate-300">{level}</div>
                   <div className="flex-1 h-3 bg-slate-800 rounded-full overflow-hidden flex">
                     <div 
