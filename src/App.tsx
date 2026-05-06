@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { BookOpen, Filter, FilterX, Shuffle, Target, Download } from "lucide-react";
+import { Languages, Filter, FilterX, Shuffle, Target, Download } from "lucide-react";
 import { verbs, type VerbLevel } from "./data/verbs";
 import { LevelSelector } from "./components/LevelSelector";
 import { ProgressBar } from "./components/ProgressBar";
@@ -137,8 +137,8 @@ function App() {
           {/* Linha 1: Brand + Ações */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex items-center gap-3">
-              <div className="inline-flex items-center justify-center p-2 glassmorphism rounded-xl text-primary-400">
-                <BookOpen size={28} />
+              <div className="p-3 bg-white/10 rounded-2xl border border-white/20 text-white shadow-lg backdrop-blur-md">
+                <Languages size={28} />
               </div>
               <div className="flex flex-col text-left">
                 <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
