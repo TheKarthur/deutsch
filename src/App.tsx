@@ -1,32 +1,54 @@
-import { useState, useMemo } from 'react';
-import { BookOpen, Filter, FilterX, Shuffle } from 'lucide-react';
-import { verbs, type VerbLevel } from './data/verbs';
-import { LevelSelector } from './components/LevelSelector';
-import { ProgressBar } from './components/ProgressBar';
-import { Flashcard } from './components/Flashcard';
-import { useLearnedVerbs } from './hooks/useLearnedVerbs';
+import { useState, useMemo } from "react";
+import { BookOpen, Filter, FilterX, Shuffle, Target, Download, PenTool, LayoutTemplate, HelpCircle, CheckSquare } from "lucide-react";
+import { verbs, type VerbLevel } from "./data/verbs";
+import { LevelSelector } from "./components/LevelSelector";
+import { ProgressBar } from "./components/ProgressBar";
+import { Flashcard } from "./components/Flashcard";
+import { QuizMode } from "./components/QuizMode";
+import { WritingMode } from "./components/WritingMode";
+import { StatsModal } from "./components/StatsModal";
+import { LearnedTab } from "./components/LearnedTab";
+import { useLearnedVerbs } from "./hooks/useLearnedVerbs";
+import { useStreaks } from "./hooks/useStreaks";
+import { useFavorites } from "./hooks/useFavorites";
+import { useSessionStats } from "./hooks/useSessionStats";
+import { useLearnedCounts } from "./hooks/useLearnedCounts";
+import { exportToAnki } from "./utils/ankiExport";
 
-const LEVELS: VerbLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const LEVELS: VerbLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 function App() {
-  const [selectedLevel, setSelectedLevel] = useState<VerbLevel | 'All'>('All');
+  const [selectedLevel, setSelectedLevel] = useState<VerbLevel | "All" | "Favoritos" | "Separáveis">("All");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showOnlyUnlearned, setShowOnlyUnlearned] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState(0);
-  
+  const [studyMode, setStudyMode] = useState<'flashcard' | 'quiz' | 'writing'>('flashcard');
+  const [appView, setAppView] = useState<'study' | 'learned'>('study');
+  const [isStatsOpen, setIsStatsOpen] = useState(false);
+
   const { isLearned, markAsLearned, markAsUnlearned, learnedVerbs } = useLearnedVerbs();
+  const { streaks, incrementStreak, resetStreak, getStreak } = useStreaks();
+  const { favorites, toggleFavorite, isFavorite } = useFavorites();
+  const { stats, recordAnswer, getTodayStats, getDayStreak } = useSessionStats();
+  const { learnedCounts, recordKnow } = useLearnedCounts();
 
   const levelVerbs = useMemo(() => {
-    return selectedLevel === 'All' 
-      ? verbs 
-      : verbs.filter(v => v.level === selectedLevel);
-  }, [selectedLevel]);
+    if (selectedLevel === "Favoritos") {
+      return verbs.filter((v) => favorites.includes(v.id));
+    }
+    if (selectedLevel === "Separáveis") {
+      return verbs.filter((v) => v.isSeparable);
+    }
+    return selectedLevel === "All"
+      ? verbs
+      : verbs.filter((v) => v.level === selectedLevel);
+  }, [selectedLevel, favorites]);
 
   const filteredVerbs = useMemo(() => {
-    let result = showOnlyUnlearned 
-      ? levelVerbs.filter(v => !isLearned(v.id)) 
+    let result = showOnlyUnlearned
+      ? levelVerbs.filter((v) => !isLearned(v.id))
       : levelVerbs;
-      
+
     if (shuffleSeed > 0) {
       const shuffled = [...result];
       for (let i = shuffled.length - 1; i > 0; i--) {
@@ -35,23 +57,24 @@ function App() {
       }
       return shuffled;
     }
-    
+
     return result;
   }, [levelVerbs, showOnlyUnlearned, learnedVerbs, shuffleSeed]);
 
   // Adjust index when filtered array changes length
-  const safeCurrentIndex = currentIndex >= filteredVerbs.length && filteredVerbs.length > 0 
-    ? filteredVerbs.length - 1 
-    : currentIndex;
+  const safeCurrentIndex =
+    currentIndex >= filteredVerbs.length && filteredVerbs.length > 0
+      ? filteredVerbs.length - 1
+      : currentIndex;
 
-  const handleLevelChange = (level: VerbLevel | 'All') => {
+  const handleLevelChange = (level: VerbLevel | "All" | "Favoritos" | "Separáveis") => {
     setSelectedLevel(level);
     setCurrentIndex(0);
     setShuffleSeed(0); // Reset shuffle on level change
   };
 
   const handleShuffle = () => {
-    setShuffleSeed(prev => prev + 1);
+    setShuffleSeed((prev) => prev + 1);
     setCurrentIndex(0);
   };
 
@@ -63,21 +86,45 @@ function App() {
 
   const handlePrev = () => {
     if (filteredVerbs.length > 0) {
-      setCurrentIndex((prev) => (prev - 1 + filteredVerbs.length) % filteredVerbs.length);
+      setCurrentIndex(
+        (prev) => (prev - 1 + filteredVerbs.length) % filteredVerbs.length,
+      );
     }
   };
 
   const handleKnow = (verbId: string) => {
     markAsLearned(verbId);
+    incrementStreak(verbId);
+    recordKnow(verbId);
+    
+    const verb = verbs.find(v => v.id === verbId);
+    if (verb) recordAnswer(verb.level, true);
+    
     handleNext();
   };
 
   const handleDontKnow = (verbId: string) => {
     markAsUnlearned(verbId);
+    resetStreak(verbId);
+    
+    const verb = verbs.find(v => v.id === verbId);
+    if (verb) recordAnswer(verb.level, false);
+    
     handleNext();
   };
 
-  const learnedInLevelCount = levelVerbs.filter(v => isLearned(v.id)).length;
+  const handleExportAnki = () => {
+    const filename = selectedLevel === 'Favoritos' 
+      ? 'deutsch_verben_favoritos.txt' 
+      : `deutsch_verben_${selectedLevel}.txt`;
+    exportToAnki(levelVerbs, filename);
+  };
+
+  const learnedInLevelCount = levelVerbs.filter((v) => isLearned(v.id)).length;
+
+  // Separables Count
+  const totalSeparables = verbs.filter(v => v.isSeparable).length;
+  const learnedSeparablesCount = verbs.filter(v => v.isSeparable && isLearned(v.id)).length;
 
   return (
     <div className="relative min-h-screen py-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
@@ -86,30 +133,112 @@ function App() {
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-secondary-600/20 blur-[120px] pointer-events-none" />
 
       <div className="max-w-3xl mx-auto relative z-10">
-        <header className="text-center mb-10">
-          <div className="inline-flex items-center justify-center p-3 glassmorphism rounded-2xl mb-4 text-primary-400">
-            <BookOpen size={32} />
+        <header className="mb-8">
+          {/* Linha 1: Brand + Ações */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="flex items-center gap-3">
+              <div className="inline-flex items-center justify-center p-2 glassmorphism rounded-xl text-primary-400">
+                <BookOpen size={28} />
+              </div>
+              <div className="flex flex-col text-left">
+                <h1 className="text-2xl font-extrabold text-white tracking-tight leading-tight">
+                  Deutsch Verben
+                </h1>
+                <p className="text-slate-500 text-sm">
+                  Domine os verbos em alemão. Escolha seu nível e pratique.
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex gap-2 self-end sm:self-auto">
+              <button 
+                onClick={() => setIsStatsOpen(true)}
+                className="p-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                title="Estatísticas da Sessão"
+              >
+                <Target size={20} />
+              </button>
+              <button 
+                onClick={handleExportAnki}
+                className="p-2 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+                title={`Exportar ${selectedLevel} para Anki`}
+              >
+                <Download size={20} />
+              </button>
+            </div>
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-secondary-400 tracking-tight mb-4">
-            Deutsch Verben
-          </h1>
-          <p className="text-slate-400 text-lg max-w-xl mx-auto">
-            Domine os verbos em alemão. Escolha seu nível e pratique com flashcards interativos.
-          </p>
+
+          {/* Linha 2: Tabs de modo */}
+          <div className="flex gap-2 mt-6 flex-wrap items-center">
+            <button
+              onClick={() => { setAppView('study'); setStudyMode('flashcard'); }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all border ${
+                appView === 'study' && studyMode === 'flashcard' 
+                  ? 'bg-primary-600 text-white shadow-sm shadow-primary-500/30 border-primary-500' 
+                  : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <div className={`w-2 h-2 rounded-full ${appView === 'study' && studyMode === 'flashcard' ? 'bg-white' : 'bg-primary-500'}`}></div>
+              <LayoutTemplate size={18} /> Flashcards
+            </button>
+            
+            <button
+              onClick={() => { setAppView('study'); setStudyMode('quiz'); }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all border ${
+                appView === 'study' && studyMode === 'quiz' 
+                  ? 'bg-cyan-600 text-white shadow-sm shadow-cyan-500/30 border-cyan-500' 
+                  : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <div className={`w-2 h-2 rounded-full ${appView === 'study' && studyMode === 'quiz' ? 'bg-white' : 'bg-cyan-500'}`}></div>
+              <HelpCircle size={18} /> Quiz
+            </button>
+
+            <button
+              onClick={() => { setAppView('study'); setStudyMode('writing'); }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all border ${
+                appView === 'study' && studyMode === 'writing' 
+                  ? 'bg-pink-600 text-white shadow-sm shadow-pink-500/30 border-pink-500' 
+                  : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <div className={`w-2 h-2 rounded-full ${appView === 'study' && studyMode === 'writing' ? 'bg-white' : 'bg-pink-500'}`}></div>
+              <PenTool size={18} /> Escrita
+            </button>
+
+            <div className="w-px h-8 bg-white/10 mx-1 self-center hidden sm:block"></div>
+            
+            <button
+              onClick={() => setAppView('learned')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all border ${
+                appView === 'learned' 
+                  ? 'bg-green-600 text-white shadow-sm shadow-green-500/30 border-green-500' 
+                  : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <div className={`w-2 h-2 rounded-full ${appView === 'learned' ? 'bg-white' : 'bg-green-500'}`}></div>
+              <CheckSquare size={18} /> Aprendidos
+            </button>
+          </div>
         </header>
 
-        <main>
-          <LevelSelector 
-            levels={LEVELS} 
-            selectedLevel={selectedLevel} 
-            onSelectLevel={handleLevelChange} 
+        {appView === 'study' ? (
+          <main>
+          <LevelSelector
+            levels={LEVELS}
+            selectedLevel={selectedLevel}
+            onSelectLevel={handleLevelChange}
           />
 
           <div className="flex flex-col sm:flex-row justify-between items-center w-full max-w-md mx-auto mb-6 gap-4">
             <div className="text-sm text-slate-400">
-              Cartão <span className="font-bold text-white">{safeCurrentIndex + 1}</span> de {filteredVerbs.length}
+              Cartão{" "}
+              <span className="font-bold text-white">
+                {safeCurrentIndex + 1}
+              </span>{" "}
+              de {filteredVerbs.length}
             </div>
-            
+
             <div className="flex gap-2">
               <button
                 onClick={handleShuffle}
@@ -118,41 +247,69 @@ function App() {
               >
                 <Shuffle size={16} />
               </button>
-              
+
               <button
                 onClick={() => setShowOnlyUnlearned(!showOnlyUnlearned)}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  showOnlyUnlearned 
-                    ? 'bg-secondary-500/20 text-secondary-300 border border-secondary-500/30' 
-                    : 'bg-white/5 text-slate-400 border border-white/10 hover:bg-white/10 hover:text-white'
+                  showOnlyUnlearned
+                    ? "bg-secondary-500/20 text-secondary-300 border border-secondary-500/30"
+                    : "bg-white/5 text-slate-400 border border-white/10 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                {showOnlyUnlearned ? <Filter size={16} /> : <FilterX size={16} />}
-                {showOnlyUnlearned ? 'Mostrar todos' : 'Ocultar aprendidos'}
+                {showOnlyUnlearned ? (
+                  <Filter size={16} />
+                ) : (
+                  <FilterX size={16} />
+                )}
+                {showOnlyUnlearned ? "Mostrar todos" : "Ocultar aprendidos"}
               </button>
             </div>
           </div>
 
           {filteredVerbs.length > 0 ? (
             <div className="animate-fade-in-up">
-              <ProgressBar 
-                current={learnedInLevelCount} 
-                total={levelVerbs.length} 
+              <ProgressBar
+                current={learnedInLevelCount}
+                total={levelVerbs.length}
               />
+
+              {studyMode === 'flashcard' && (
+                <Flashcard
+                  verb={filteredVerbs[safeCurrentIndex]}
+                  onNext={handleNext}
+                  onPrev={handlePrev}
+                  onKnow={handleKnow}
+                  onDontKnow={handleDontKnow}
+                  isLearned={isLearned(filteredVerbs[safeCurrentIndex].id)}
+                  isFavorite={isFavorite(filteredVerbs[safeCurrentIndex].id)}
+                  onToggleFavorite={toggleFavorite}
+                  streak={getStreak(filteredVerbs[safeCurrentIndex].id)}
+                />
+              )}
               
-              <Flashcard 
-                verb={filteredVerbs[safeCurrentIndex]} 
-                onNext={handleNext} 
-                onPrev={handlePrev} 
-                onKnow={handleKnow}
-                onDontKnow={handleDontKnow}
-                isLearned={isLearned(filteredVerbs[safeCurrentIndex].id)}
-              />
+              {studyMode === 'quiz' && (
+                <QuizMode 
+                  verb={filteredVerbs[safeCurrentIndex]}
+                  levelVerbs={levelVerbs}
+                  onCorrect={() => handleKnow(filteredVerbs[safeCurrentIndex].id)}
+                  onIncorrect={() => handleDontKnow(filteredVerbs[safeCurrentIndex].id)}
+                />
+              )}
+
+              {studyMode === 'writing' && (
+                <WritingMode 
+                  verb={filteredVerbs[safeCurrentIndex]}
+                  onCorrect={() => handleKnow(filteredVerbs[safeCurrentIndex].id)}
+                  onIncorrect={() => handleDontKnow(filteredVerbs[safeCurrentIndex].id)}
+                />
+              )}
             </div>
           ) : (
             <div className="text-center py-12 glassmorphism rounded-2xl mt-8">
               <p className="text-slate-300 text-lg mb-2">Parabéns! 🎉</p>
-              <p className="text-slate-400">Você já aprendeu todos os verbos deste filtro.</p>
+              <p className="text-slate-400">
+                Você já aprendeu todos os verbos deste filtro.
+              </p>
               {showOnlyUnlearned && (
                 <button
                   onClick={() => setShowOnlyUnlearned(false)}
@@ -164,7 +321,26 @@ function App() {
             </div>
           )}
         </main>
+        ) : (
+          <LearnedTab 
+            allVerbs={verbs} 
+            learnedVerbIds={learnedVerbs} 
+            learnedCounts={learnedCounts} 
+          />
+        )}
       </div>
+
+      <StatsModal 
+        isOpen={isStatsOpen}
+        onClose={() => setIsStatsOpen(false)}
+        studiedToday={getTodayStats()?.studied || 0}
+        correctToday={getTodayStats()?.correct || 0}
+        incorrectToday={getTodayStats()?.incorrect || 0}
+        streakDays={getDayStreak()}
+        byLevel={getTodayStats()?.byLevel || null}
+        learnedSeparablesCount={learnedSeparablesCount}
+        totalSeparables={totalSeparables}
+      />
     </div>
   );
 }
