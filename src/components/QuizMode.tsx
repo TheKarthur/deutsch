@@ -154,7 +154,7 @@ export function QuizMode({ verb, levelVerbs, onCorrect, onIncorrect }: QuizModeP
           {!showBonus ? (
             <>
               <h2 className="text-4xl font-bold text-white mb-8 text-center">{verb.infinitive}</h2>
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2 sm:gap-3">
                 {options.map((opt, index) => {
                   const isSelected = selectedOption === index;
                   const isActuallyCorrect = opt.id === verb.id;
@@ -175,7 +175,7 @@ export function QuizMode({ verb, levelVerbs, onCorrect, onIncorrect }: QuizModeP
                       key={index}
                       onClick={() => handleSelect(index)}
                       disabled={isAnswering}
-                      className={`w-full text-left px-4 py-3 sm:py-4 min-h-[52px] rounded-xl border transition-all flex items-center gap-3 touch-manipulation ${btnClass}`}
+                      className={`w-full h-full text-left px-4 py-3 sm:py-4 min-h-[52px] rounded-xl border transition-all flex items-center gap-3 touch-manipulation ${btnClass}`}
                     >
                       <span className="flex-shrink-0 w-6 h-6 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400">
                         {index + 1}
@@ -199,7 +199,7 @@ export function QuizMode({ verb, levelVerbs, onCorrect, onIncorrect }: QuizModeP
                 Como este verbo aparece em uma frase no Präsens?
               </h3>
               
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 auto-rows-fr gap-2 sm:gap-3">
                 {bonusOptions.map((opt, index) => {
                   const isSelected = bonusSelected === index;
                   const isActuallyCorrect = opt === verb.separatedForm;
@@ -220,7 +220,7 @@ export function QuizMode({ verb, levelVerbs, onCorrect, onIncorrect }: QuizModeP
                       key={index}
                       onClick={() => handleBonusSelect(index)}
                       disabled={isAnsweringBonus}
-                      className={`w-full text-left px-4 py-3 sm:py-4 min-h-[52px] rounded-xl border transition-all flex items-center gap-3 touch-manipulation ${btnClass}`}
+                      className={`w-full h-full text-left px-4 py-3 sm:py-4 min-h-[52px] rounded-xl border transition-all flex items-center gap-3 touch-manipulation ${btnClass}`}
                     >
                       <span className="flex-shrink-0 w-6 h-6 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400">
                         {index + 1}
