@@ -27,9 +27,9 @@ function App() {
   const [isStatsOpen, setIsStatsOpen] = useState(false);
 
   const { isLearned, markAsLearned, markAsUnlearned, learnedVerbs } = useLearnedVerbs();
-  const { streaks, incrementStreak, resetStreak, getStreak } = useStreaks();
+  const { incrementStreak, resetStreak, getStreak } = useStreaks();
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
-  const { stats, recordAnswer, getTodayStats, getDayStreak } = useSessionStats();
+  const { recordAnswer, getTodayStats, getDayStreak } = useSessionStats();
   const { learnedCounts, recordKnow } = useLearnedCounts();
 
   const levelVerbs = useMemo(() => {

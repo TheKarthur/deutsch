@@ -78,13 +78,11 @@ export function WritingMode({ verb, onCorrect, onIncorrect }: WritingModeProps) 
       .map(t => normalizeString(t))
       .filter(t => t.length > 0);
 
-    let isCorrect = false;
     let newFeedback: 'correct' | 'almost' | 'incorrect' = 'incorrect';
 
     for (const target of possibleTranslations) {
       const distance = levenshteinDistance(normalizedInput, target);
       if (distance === 0 || normalizedInput === target) {
-        isCorrect = true;
         newFeedback = 'correct';
         break;
       } else if (target.length > 4 && distance <= 2) {
