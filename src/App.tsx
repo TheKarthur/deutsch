@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { BookOpen, Filter, FilterX, Shuffle, Target, Download, PenTool, LayoutTemplate, HelpCircle, CheckSquare } from "lucide-react";
+import { BookOpen, Filter, FilterX, Shuffle, Target, Download } from "lucide-react";
 import { verbs, type VerbLevel } from "./data/verbs";
 import { LevelSelector } from "./components/LevelSelector";
 import { ProgressBar } from "./components/ProgressBar";
